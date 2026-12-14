@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string-array name="student_filters">
+        <item>All Students</item>
+        <item>Excellent (80+)</item>
+        <item>Average (60–79)</item>
+        <item>Below Average (Below 60)</item>
+    </string-array>
+
+    <string-array name="student_sorts">
+        <item>Name (A–Z)</item>
+        <item>Name (Z–A)</item>
+    </string-array>
+
+</resources>

@@ -60,7 +60,6 @@ import com.example.kotlinbasics.basics.practiceProfileRun
 import com.example.kotlinbasics.basics.againPracticeRun
 import com.example.kotlinbasics.basics.practiceAlso
 import com.example.kotlinbasics.basics.practiceConstructors
-import com.example.kotlinbasics.basics.StudentManager
 
 
 
@@ -156,16 +155,6 @@ class MainActivity : AppCompatActivity() {
         againPracticeRun()
         practiceAlso()
         practiceConstructors()
-
-
-
-//---------Student Manager Program Start from here
-        val studentManager = StudentManager()
-
-        studentManager.addDummyStudents()
-        studentManager.displayAllStudents()
-        studentManager.searchStudent("Student 25")
-
 
 
     }

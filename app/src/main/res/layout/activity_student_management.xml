@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Main screen ka vertical layout define karta hai. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/white"
+    android:padding="@dimen/screen_padding">
+
+    <!-- Screen ka main heading show karta hai. -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/student_management"
+        android:textColor="@color/black"
+        android:textSize="@dimen/heading_size"
+        android:textStyle="bold" />
+
+    <!-- Student list ka subtitle show karta hai. -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/small_spacing"
+        android:text="@string/student_list"
+        android:textColor="@color/text_secondary"
+        android:textSize="@dimen/body_size" />
+
+    <!-- Student name search karne ke liye input field. -->
+    <EditText
+        android:id="@+id/etSearch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/section_spacing"
+        android:hint="@string/search_student"
+        android:inputType="text"
+        android:singleLine="true"
+        android:textColor="@color/black" />
+
+    <!-- Filter aur Sort controls ko horizontal arrange karta hai. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_marginTop="@dimen/section_spacing">
+
+        <!-- Students ko marks ke mutabiq filter karne ka container. -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilFilter"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:hint="@string/filter_by_marks"
+            app:boxBackgroundColor="@color/white"
+            app:boxStrokeColor="@color/filter_border"
+            app:hintTextColor="@color/text_secondary">
+
+            <!-- Filter options ka Material 3 dropdown input field. -->
+            <AutoCompleteTextView
+                android:id="@+id/actFilter"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="none"
+                android:focusable="false"
+                android:clickable="true"
+                android:singleLine="true"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:textSize="@dimen/body_size"
+                android:textColor="@color/black"
+                android:textColorHint="@color/text_secondary"
+                android:popupBackground="@color/white" />
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <!-- Students ko name ke mutabiq sort karne ka Material 3 container. -->
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilSort"
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginStart="@dimen/small_spacing"
+            android:hint="@string/sort_by_name"
+            app:boxBackgroundColor="@color/white"
+            app:boxStrokeColor="@color/filter_border"
+            app:hintTextColor="@color/text_secondary">
+
+            <!-- Sort options ka Material 3 dropdown input field. -->
+            <AutoCompleteTextView
+                android:id="@+id/actSort"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="none"
+                android:focusable="false"
+                android:clickable="true"
+                android:singleLine="true"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:textSize="@dimen/body_size"
+                android:textColor="@color/black"
+                android:textColorHint="@color/text_secondary"
+                android:popupBackground="@color/white" />
+
+        </com.google.android.material.textfield.TextInputLayout>
+
+    </LinearLayout>
+
+    <!-- RecyclerView aur loading indicator ko ek jagah display karta hai. -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="@dimen/section_spacing">
+
+        <!-- Students ki filtered aur sorted list show karta hai. -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rvStudents"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingBottom="@dimen/screen_padding"
+            android:visibility="gone" />
+        <!-- Search result na milne par message show karta hai. -->
+        <TextView
+            android:id="@+id/tvNoStudents"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:text="@string/student_not_found"
+            android:textColor="@color/text_secondary"
+            android:textSize="@dimen/body_size"
+            android:visibility="gone" />
+
+        <!-- Android ka built-in circular loading indicator hai. -->
+        <ProgressBar
+            android:id="@+id/progressBar"
+            style="?android:attr/progressBarStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:visibility="visible" />
+
+    </FrameLayout>
+
+</LinearLayout>

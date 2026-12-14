@@ -1,5 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- App ke tamam colors centralize karta hai. -->
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+
+    <!-- White background aur dropdown ke liye white color. -->
+    <color name="white">#FFFFFF</color>
+
+    <!-- Main text ke liye dark charcoal color. -->
+    <color name="black">#1F2937</color>
+
+    <!-- Secondary text aur hints ke liye grey color. -->
+    <color name="text_secondary">#1B1B1B</color>
+
+    <!-- App ke primary buttons aur highlights ka color. -->
+    <color name="primary">#2563EB</color>
+
+    <!-- Filter dropdown ki outline ke liye light grey color. -->
+    <color name="filter_border">#D0D5DD</color>
+
 </resources>

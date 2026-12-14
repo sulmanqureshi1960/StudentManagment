@@ -1,3 +1,23 @@
 <resources>
-    <string name="app_name">Kotlin Basics</string>
+    <string name="student_management">Student Management</string>
+    <string name="student_list">All Students</string>
+    <string name="search_student">Search student by name</string>
+
+
+    <string name="student_id">ID: %1$d</string>
+    <string name="student_age">Age: %1$d</string>
+    <string name="student_marks">Marks: %1$d</string>
+    <string name="student_email">Email: %1$s</string>
+    <string name="student_phone">Phone: %1$s</string>
+    <string name="not_provided">Not provided</string>
+
+
+    <!-- Marks filter field ka hint show karta hai. -->
+    <string name="filter_by_marks">Filter by marks</string>
+
+    <!-- Sort dropdown ka hint define karta hai. -->
+    <string name="sort_by_name">Sort by name</string>
+
+    <!-- Student search mein result na milne ka message. -->
+    <string name="student_not_found">Student Not Found</string>
 </resources>

@@ -892,5 +892,65 @@ fun practiceConstructors () {
     println(userStudent.marks)
 }
 
+// Polymorphism & Inheritance
+open class Animal {
+
+    open fun sound() {
+        println("Animal makes a sound")
+    }
+}
+
+// Dog class Animal ko inherit kar rahi hai.
+class Dog : Animal() {
+
+    // Parent ke sound function ko override kar rahe hain.
+    override fun sound() {
+        println("Dog barks")
+    }
+}
+
+// Cat class Animal ko inherit kar rahi hai.
+class Cat : Animal() {
+
+    // Parent ke sound function ko override kar rahe hain.
+    override fun sound() {
+        println("Cat meows")
+    }
+}
+// Encapsulation
+class BankAccount {
+
+    // Balance ko private rakha hai taake direct access na ho.
+    private var balance = 10000
+
+    // Balance check karne ke liye public function.
+    fun getBalance(): Int {
+        return balance
+    }
+
+    // Deposit ke zariye balance update kar rahe hain.
+    fun deposit(amount: Int) {
+        if (amount > 0) {
+            balance += amount
+        }
+    }
+}
+//Interface an Abstract Class
+
+interface StudentActions {
+
+    // Implement karne wali class ko ye function dena hoga.
+    fun showData()
+}
+
+// Student class interface implement kar rahi hai.
+class Student : StudentActions {
+
+    // Interface ke function ka implementation de rahe hain.
+    override fun showData() {
+        println("Student data displayed")
+    }
+}
+
 
 
