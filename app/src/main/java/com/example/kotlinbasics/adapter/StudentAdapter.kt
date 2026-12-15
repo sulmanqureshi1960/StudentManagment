@@ -1,39 +1,234 @@
+
 package com.example.kotlinbasics.adapter
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.example.kotlinbasics.R
+import com.example.kotlinbasics.databinding.ItemMarksChartBinding
 import com.example.kotlinbasics.databinding.ItemStudentBinding
 import com.example.kotlinbasics.model.Student
+import com.github.mikephil.charting.data.BarData
+import com.github.mikephil.charting.data.BarDataSet
+import com.github.mikephil.charting.data.BarEntry
+import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
+import com.github.mikephil.charting.formatter.ValueFormatter
+import kotlin.math.roundToInt
 
-class StudentAdapter : RecyclerView.Adapter<StudentAdapter.StudentViewHolder>() {
+class StudentAdapter(
+    private val onEditClick: (Student) -> Unit,
+    private val onDeleteClick: (Student) -> Unit
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private var students = listOf<Student>()
+    private var selectedFilter = 0
+
+    companion object {
+        private const val TYPE_CHART = 0
+        private const val TYPE_STUDENT = 1
+        private const val CHART_MAXIMUM = 100f
+    }
+
+    class ChartViewHolder(
+        val binding: ItemMarksChartBinding
+    ) : RecyclerView.ViewHolder(binding.root)
 
     class StudentViewHolder(
         val binding: ItemStudentBinding
     ) : RecyclerView.ViewHolder(binding.root)
 
+    private data class MarksRange(
+        val label: String,
+        val min: Int,
+        val max: Int
+    )
+
+    override fun getItemViewType(position: Int): Int {
+        return if (position == 0) TYPE_CHART else TYPE_STUDENT
+    }
+
     override fun onCreateViewHolder(
         parent: ViewGroup,
         viewType: Int
-    ): StudentViewHolder {
+    ): RecyclerView.ViewHolder {
 
-        val binding = ItemStudentBinding.inflate(
-            LayoutInflater.from(parent.context),
-            parent,
-            false
-        )
+        val inflater = LayoutInflater.from(parent.context)
 
-        return StudentViewHolder(binding)
+        return if (viewType == TYPE_CHART) {
+            val binding = ItemMarksChartBinding.inflate(
+                inflater,
+                parent,
+                false
+            )
+            ChartViewHolder(binding)
+        } else {
+            val binding = ItemStudentBinding.inflate(
+                inflater,
+                parent,
+                false
+            )
+            StudentViewHolder(binding)
+        }
     }
 
     override fun onBindViewHolder(
-        holder: StudentViewHolder,
+        holder: RecyclerView.ViewHolder,
         position: Int
     ) {
-        val student = students[position]
+        when (holder) {
+            is ChartViewHolder -> bindChart(holder)
+
+            is StudentViewHolder -> bindStudent(
+                holder,
+                students[position - 1]
+            )
+        }
+    }
+
+    private fun bindChart(holder: ChartViewHolder) {
+
+        val context = holder.binding.root.context
+
+        val (axisStart, axisEnd) = when (selectedFilter) {
+            1 -> 80f to 100f
+            2 -> 60f to 80f
+            3 -> 0f to 60f
+            else -> 0f to 100f
+        }
+
+        val ranges = getMarksRanges()
+
+        val entries = ranges.mapIndexed { index, range ->
+
+            val normalizedHeight =
+                (range.max - axisStart) / (axisEnd - axisStart) * CHART_MAXIMUM
+
+            BarEntry(
+                index.toFloat(),
+                normalizedHeight
+            )
+        }
+
+        val labels = ranges.map { it.label }
+
+        val dataSet = BarDataSet(entries, "").apply {
+            color = ContextCompat.getColor(context, R.color.black)
+            setDrawValues(false)
+        }
+
+        val chart = holder.binding.chartMarks
+
+        chart.apply {
+
+            description.isEnabled = false
+            legend.isEnabled = false
+
+            setScaleEnabled(false)
+            setTouchEnabled(false)
+            setPinchZoom(false)
+            isDragEnabled = false
+            setDoubleTapToZoomEnabled(false)
+
+            setFitBars(true)
+            setExtraOffsets(0f, 0f, 15f, 0f)
+
+            setNoDataText(
+                context.getString(R.string.no_students_found)
+            )
+
+            xAxis.apply {
+                valueFormatter = IndexAxisValueFormatter(labels)
+
+                position =
+                    com.github.mikephil.charting.components.XAxis.XAxisPosition.BOTTOM
+
+                granularity = 1f
+                isGranularityEnabled = true
+
+                setLabelCount(labels.size, false)
+
+                textSize = 9f
+                setDrawGridLines(false)
+                setAvoidFirstLastClipping(true)
+            }
+
+            axisLeft.apply {
+                axisMinimum = 0f
+                axisMaximum = CHART_MAXIMUM
+
+                setLabelCount(5, true)
+                granularity = 1f
+                setDrawGridLines(true)
+
+                valueFormatter = object : ValueFormatter() {
+                    override fun getFormattedValue(value: Float): String {
+
+                        val actualValue =
+                            axisStart + (value / CHART_MAXIMUM) * (axisEnd - axisStart)
+
+                        return actualValue.roundToInt().toString()
+                    }
+                }
+            }
+
+            axisRight.isEnabled = false
+
+            data = BarData(dataSet).apply {
+                barWidth = 0.7f
+            }
+
+            invalidate()
+        }
+    }
+
+    private fun getMarksRanges(): List<MarksRange> {
+
+        return when (selectedFilter) {
+
+            1 -> listOf(
+                MarksRange("80-84", 80, 84),
+                MarksRange("85-89", 85, 89),
+                MarksRange("90-94", 90, 94),
+                MarksRange("95-100", 95, 100)
+            )
+
+            2 -> listOf(
+                MarksRange("60-64", 60, 64),
+                MarksRange("65-69", 65, 69),
+                MarksRange("70-74", 70, 74),
+                MarksRange("75-79", 75, 79)
+            )
+
+            3 -> listOf(
+                MarksRange("0-9", 0, 9),
+                MarksRange("10-19", 10, 19),
+                MarksRange("20-29", 20, 29),
+                MarksRange("30-39", 30, 39),
+                MarksRange("40-49", 40, 49),
+                MarksRange("50-59", 50, 59)
+            )
+
+            else -> listOf(
+                MarksRange("0-9", 0, 9),
+                MarksRange("10-19", 10, 19),
+                MarksRange("20-29", 20, 29),
+                MarksRange("30-39", 30, 39),
+                MarksRange("40-49", 40, 49),
+                MarksRange("50-59", 50, 59),
+                MarksRange("60-69", 60, 69),
+                MarksRange("70-79", 70, 79),
+                MarksRange("80-89", 80, 89),
+                MarksRange("90-100", 90, 100)
+            )
+        }
+    }
+
+    private fun bindStudent(
+        holder: StudentViewHolder,
+        student: Student
+    ) {
+
         val binding = holder.binding
         val context = binding.root.context
 
@@ -59,14 +254,26 @@ class StudentAdapter : RecyclerView.Adapter<StudentAdapter.StudentViewHolder>() 
                 R.string.student_phone,
                 student.phone ?: context.getString(R.string.not_provided)
             )
+
+        binding.btnEditStudent.setOnClickListener {
+            onEditClick(student)
+        }
+
+        binding.btnDeleteStudent.setOnClickListener {
+            onDeleteClick(student)
+        }
     }
 
     override fun getItemCount(): Int {
-        return students.size
+        return students.size + 1
     }
 
-    fun updateStudents(newStudents: List<Student>) {
+    fun updateStudents(
+        newStudents: List<Student>,
+        filter: Int = selectedFilter
+    ) {
         students = newStudents
+        selectedFilter = filter
         notifyDataSetChanged()
     }
 }

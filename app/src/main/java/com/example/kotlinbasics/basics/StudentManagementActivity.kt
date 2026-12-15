@@ -1,6 +1,6 @@
-
 package com.example.kotlinbasics.basics
 
+import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -9,25 +9,47 @@ import android.text.TextWatcher
 import android.view.View
 import android.widget.ArrayAdapter
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.kotlinbasics.R
 import com.example.kotlinbasics.adapter.StudentAdapter
 import com.example.kotlinbasics.databinding.ActivityStudentManagementBinding
+import com.example.kotlinbasics.local.DatabaseProvider
+import com.example.kotlinbasics.model.Student
+import com.example.kotlinbasics.repository.StudentRepository
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.launch
+import android.content.DialogInterface
 
 class StudentManagementActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityStudentManagementBinding
     private lateinit var studentManager: StudentManager
     private lateinit var studentAdapter: StudentAdapter
+    private lateinit var studentRepository: StudentRepository
+
+    private var allStudents = emptyList<Student>()
 
     private var selectedFilter = 0
     private var selectedSort = 0
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private var loadingRunnable: Runnable? = null
+
+    private val addStudentLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+
+            if (result.resultCode == RESULT_OK) {
+                lifecycleScope.launch {
+                    allStudents = studentRepository.getAllStudents()
+                    loadStudentsWithLoader()
+                }
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,7 +59,6 @@ class StudentManagementActivity : AppCompatActivity() {
         binding = ActivityStudentManagementBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Handles system bar insets while preserving the layout's original padding.
         val initialLeft = binding.root.paddingLeft
         val initialTop = binding.root.paddingTop
         val initialRight = binding.root.paddingRight
@@ -63,18 +84,30 @@ class StudentManagementActivity : AppCompatActivity() {
         studentManager = StudentManager()
         studentManager.addDummyStudents()
 
-        studentAdapter = StudentAdapter()
+        val database = DatabaseProvider.getDatabase(this)
+        studentRepository = StudentRepository(database.studentDao())
+
+        studentAdapter = StudentAdapter(
+            onEditClick = { student ->
+                val intent = Intent(this, AddStudentActivity::class.java)
+                intent.putExtra("student_id", student.id)
+                addStudentLauncher.launch(intent)
+            },
+            onDeleteClick = { student ->
+                showDeleteConfirmation(student)
+            }
+        )
 
         binding.rvStudents.layoutManager = LinearLayoutManager(this)
         binding.rvStudents.adapter = studentAdapter
 
         setupSpinners()
         setupSearch()
+        setupAddStudentButton()
 
-        loadStudentsWithLoader()
+        loadStudentsFromDatabase()
     }
 
-    // Configures filter and sorting dropdowns.
     private fun setupSpinners() {
 
         val filterOptions = resources.getStringArray(R.array.student_filters)
@@ -114,7 +147,6 @@ class StudentManagementActivity : AppCompatActivity() {
         }
     }
 
-    // Observes search input changes and refreshes the student list.
     private fun setupSearch() {
 
         binding.etSearch.addTextChangedListener(
@@ -141,7 +173,30 @@ class StudentManagementActivity : AppCompatActivity() {
         )
     }
 
-    // Displays a loading indicator before updating the student list.
+    private fun setupAddStudentButton() {
+        binding.fabAddStudent.setOnClickListener {
+            val intent = Intent(this, AddStudentActivity::class.java)
+            addStudentLauncher.launch(intent)
+        }
+    }
+
+    private fun loadStudentsFromDatabase() {
+
+        binding.progressBar.visibility = View.VISIBLE
+        binding.rvStudents.visibility = View.GONE
+        binding.tvNoStudents.visibility = View.GONE
+
+        lifecycleScope.launch {
+            studentRepository.insertDummyStudentsIfEmpty(
+                studentManager.getAllStudents()
+            )
+
+            allStudents = studentRepository.getAllStudents()
+
+            loadStudentsWithLoader()
+        }
+    }
+
     private fun loadStudentsWithLoader() {
 
         loadingRunnable?.let {
@@ -165,25 +220,20 @@ class StudentManagementActivity : AppCompatActivity() {
         mainHandler.postDelayed(task, 400L)
     }
 
-    // Applies the selected filter, search query, and sorting order.
+
     private fun updateStudentList() {
 
         var result = when (selectedFilter) {
 
-            1 -> studentManager.filterStudentsByMarks(
-                minMarks = 80
-            )
+            1 -> allStudents.filter { it.marks >= 80 }
 
-            2 -> studentManager.filterStudentsByMarks(
-                minMarks = 60,
-                maxMarks = 79
-            )
+            2 -> allStudents.filter {
+                it.marks in 60..79
+            }
 
-            3 -> studentManager.filterStudentsByMarks(
-                maxMarks = 59
-            )
+            3 -> allStudents.filter { it.marks <= 59 }
 
-            else -> studentManager.getAllStudents()
+            else -> allStudents
         }
 
         val searchText = binding.etSearch.text.toString().trim()
@@ -206,7 +256,7 @@ class StudentManagementActivity : AppCompatActivity() {
             }
         }
 
-        studentAdapter.updateStudents(result)
+        studentAdapter.updateStudents(result, selectedFilter)
 
         if (result.isEmpty()) {
 
@@ -220,7 +270,37 @@ class StudentManagementActivity : AppCompatActivity() {
         }
     }
 
-    // Removes pending tasks when the Activity is destroyed.
+    private fun showDeleteConfirmation(student: Student) {
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.delete_student)
+            .setMessage(
+                getString(
+                    R.string.delete_student_confirmation,
+                    student.name
+                )
+            )
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(
+                R.string.delete_student,
+                DialogInterface.OnClickListener { _, _ ->
+                    deleteStudent(student)
+                }
+            )
+            .show()
+    }
+
+    private fun deleteStudent(student: Student) {
+
+        lifecycleScope.launch {
+            studentRepository.deleteStudent(student)
+
+            allStudents = studentRepository.getAllStudents()
+
+            loadStudentsWithLoader()
+        }
+    }
+
     override fun onDestroy() {
 
         loadingRunnable?.let {

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="@dimen/screen_padding"
+    android:background="@color/white">
+
+    <TextView
+        android:id="@+id/tvChartTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/marks_distribution"
+        android:textColor="@color/black"
+        android:textSize="@dimen/body_size"
+        android:textStyle="bold" />
+
+    <com.github.mikephil.charting.charts.BarChart
+        android:id="@+id/chartMarks"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/chart_height"
+        android:layout_marginTop="@dimen/small_spacing" />
+
+<!--    <TextView-->
+<!--        android:id="@+id/tvStudentsHeading"-->
+<!--        android:layout_width="match_parent"-->
+<!--        android:layout_height="wrap_content"-->
+<!--        android:layout_marginTop="@dimen/small_spacing"-->
+<!--        android:text="@string/all_students"-->
+<!--        android:textColor="@color/black"-->
+<!--        android:textSize="@dimen/body_size"-->
+<!--        android:textStyle="bold" />-->
+
+</LinearLayout>

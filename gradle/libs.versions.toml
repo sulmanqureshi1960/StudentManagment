@@ -8,6 +8,9 @@ appcompat = "1.8.0"
 material = "1.14.0"
 activityKtx = "1.13.0"
 constraintlayout = "2.2.2"
+room = "2.8.5"
+ksp = "2.3.4"
+mpandroidchart = "v3.1.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -19,6 +22,17 @@ material = { group = "com.google.android.material", name = "material", version.r
 androidx-activity-ktx = { group = "androidx.activity", name = "activity-ktx", version.ref = "activityKtx" }
 androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
 
+# Room Database ki core functionality provide karta hai.
+androidx-room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
+
+# Room ke annotations process karke generated code create karta hai.
+androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
+mpandroidchart = { group = "com.github.PhilJay", name = "MPAndroidChart", version.ref = "mpandroidchart" }
+
+
 [plugins]
+# Android application build karne ke liye plugin.
 android-application = { id = "com.android.application", version.ref = "agp" }
 
+# KSP Room ke generated code ko process karta hai.
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }

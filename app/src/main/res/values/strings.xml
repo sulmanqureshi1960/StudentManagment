@@ -20,4 +20,29 @@
 
     <!-- Student search mein result na milne ka message. -->
     <string name="student_not_found">Student Not Found</string>
+
+    <string name="add_student">Add Student</string>
+    <string name="student_name">Student Name</string>
+    <string name="save_student">Save Student</string>
+
+    <string name="add_student_subtitle">Enter student details to add a new record.</string>
+
+
+    <string name="student_age_hint">Student Age</string>
+    <string name="student_marks_hint">Student Marks</string>
+    <string name="student_email_hint">Email</string>
+    <string name="student_phone_hint">Phone</string>
+
+
+    <string name="edit_student">Edit</string>
+    <string name="delete_student">Delete</string>
+    <string name="update_student">Update Student</string>
+
+    <string name="cancel">Cancel</string>
+    <string name="delete_student_confirmation">Are you sure you want to delete %1$s?</string>
+
+    <string name="no_students_found">No students found</string>
+
+    <string name="marks_distribution">Marks Distribution</string>
+    <string name="all_students">All Students</string>
 </resources>
