@@ -27,4 +27,8 @@ interface StudentDao {
 
     @Delete
     suspend fun deleteStudent(student: Student)
+
+    // UPDATED: Multiple selected students ek saath delete honge.
+    @Delete
+    suspend fun deleteStudents(students: List<Student>)
 }

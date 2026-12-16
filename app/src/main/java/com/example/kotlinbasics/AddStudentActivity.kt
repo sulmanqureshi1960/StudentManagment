@@ -1,3 +1,4 @@
+
 package com.example.kotlinbasics.basics
 
 import android.os.Bundle
@@ -27,10 +28,10 @@ class AddStudentActivity : AppCompatActivity() {
         val database = DatabaseProvider.getDatabase(this)
         studentRepository = StudentRepository(database.studentDao())
 
-        setupToolbar()
-
         editingStudentId = intent.getIntExtra("student_id", -1)
             .takeIf { it != -1 }
+
+        setupToolbar()
 
         if (editingStudentId != null) {
             loadStudentForEditing()
@@ -74,15 +75,24 @@ class AddStudentActivity : AppCompatActivity() {
         val phone = binding.etStudentPhone.text.toString().trim()
 
         if (name.isEmpty() || ageText.isEmpty() || marksText.isEmpty()) {
-            Toast.makeText(this, "Please fill required fields", Toast.LENGTH_SHORT).show()
+            Toast.makeText(
+                this,
+                "Please fill required fields",
+                Toast.LENGTH_SHORT
+            ).show()
             return
         }
 
         val age = ageText.toIntOrNull()
         val marks = marksText.toIntOrNull()
 
-        if (age == null || age <= 0 || marks == null || marks !in 0..100) {
-            Toast.makeText(this, "Please enter valid age and marks", Toast.LENGTH_SHORT).show()
+        // UPDATED CODE: Maximum marks ab 1050 hain.
+        if (age == null || age <= 0 || marks == null || marks !in 0..1050) {
+            Toast.makeText(
+                this,
+                "Please enter valid age and marks (0-1050)",
+                Toast.LENGTH_SHORT
+            ).show()
             return
         }
 

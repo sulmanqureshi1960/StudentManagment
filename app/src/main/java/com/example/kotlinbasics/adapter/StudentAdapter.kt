@@ -1,42 +1,43 @@
 package com.example.kotlinbasics.adapter
 
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.widget.PopupWindow
 import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.example.kotlinbasics.R
 import com.example.kotlinbasics.databinding.ItemMarksChartBinding
 import com.example.kotlinbasics.databinding.ItemStudentBinding
 import com.example.kotlinbasics.model.Student
+import com.github.mikephil.charting.components.XAxis
 import com.github.mikephil.charting.data.BarData
 import com.github.mikephil.charting.data.BarDataSet
 import com.github.mikephil.charting.data.BarEntry
-import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.github.mikephil.charting.formatter.ValueFormatter
 import kotlin.math.roundToInt
 
-
 class StudentAdapter(
     private val onEditClick: (Student) -> Unit,
-    private val onDeleteClick: (Student) -> Unit
+    private val onDeleteClick: (Student) -> Unit,
+    private val onSelectionChanged: (List<Student>) -> Unit = {}
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
-    private var students = listOf<Student>()
-    private var selectedFilter = 0
-
-    // NEW CODE: Currently open popup ko track karega.
+    private var students = emptyList<Student>()
     private var activePopupWindow: PopupWindow? = null
+
+    private val selectedStudentIds = mutableSetOf<Int>()
+
+    val isSelectionMode: Boolean
+        get() = selectedStudentIds.isNotEmpty()
 
     companion object {
         private const val TYPE_CHART = 0
         private const val TYPE_STUDENT = 1
-        private const val CHART_MAXIMUM = 100f
-
-        // NEW CODE: Popup ki fixed width 140dp rakhi hai.
+        private const val TOTAL_MARKS = 1050f
         private const val POPUP_WIDTH_DP = 140
     }
 
@@ -47,12 +48,6 @@ class StudentAdapter(
     class StudentViewHolder(
         val binding: ItemStudentBinding
     ) : RecyclerView.ViewHolder(binding.root)
-
-    private data class MarksRange(
-        val label: String,
-        val min: Int,
-        val max: Int
-    )
 
     override fun getItemViewType(position: Int): Int {
         return if (position == 0) TYPE_CHART else TYPE_STUDENT
@@ -101,86 +96,79 @@ class StudentAdapter(
         val context = holder.binding.root.context
         val chart = holder.binding.chartMarks
 
-        val ranges = getMarksRanges()
-
-        val entries = ranges.mapIndexed { index, range ->
-
-            val count = students.count {
-                it.marks in range.min..range.max
-            }
+        val entries = students.mapIndexed { index, student ->
+            val percentage = (student.marks / TOTAL_MARKS) * 100f
 
             BarEntry(
-                index.toFloat(),
-                if (count > 0) range.max.toFloat() else 0f,
-                count
+                (index + 1).toFloat(),
+                percentage
             )
         }
 
-        val labels = ranges.map { it.label }
-
-        val dataSet = BarDataSet(entries, "").apply {
+        val dataSet = BarDataSet(
+            entries,
+            context.getString(R.string.student_marks)
+        ).apply {
             color = ContextCompat.getColor(context, R.color.black)
-            setDrawValues(true)
-            valueTextSize = 10f
-            valueTextColor = ContextCompat.getColor(context, R.color.black)
-
-            valueFormatter = object : ValueFormatter() {
-                override fun getBarLabel(barEntry: BarEntry): String {
-                    val count = barEntry.data as? Int ?: 0
-                    return if (count > 0) count.toString() else ""
-                }
-            }
+            setDrawValues(false)
         }
 
         chart.apply {
-
             description.isEnabled = false
             legend.isEnabled = false
 
             setScaleEnabled(false)
             setTouchEnabled(false)
             setPinchZoom(false)
-            isDragEnabled = false
-            setDoubleTapToZoomEnabled(false)
-
-            setFitBars(true)
-            setExtraOffsets(0f, 0f, 15f, 0f)
+            isDoubleTapToZoomEnabled = false
+            setDrawGridBackground(false)
 
             setNoDataText(
                 context.getString(R.string.no_students_found)
             )
 
             xAxis.apply {
-                valueFormatter = IndexAxisValueFormatter(labels)
-
-                position =
-                    com.github.mikephil.charting.components.XAxis.XAxisPosition.BOTTOM
-
-                granularity = 1f
-                isGranularityEnabled = true
-
-                setLabelCount(labels.size, false)
-
-                textSize = 9f
-                setDrawGridLines(false)
-                setAvoidFirstLastClipping(true)
-            }
-
-            axisLeft.apply {
+                position = XAxis.XAxisPosition.BOTTOM
                 axisMinimum = 0f
-                axisMaximum = CHART_MAXIMUM
 
-                granularity = 25f
+                val totalStudents = students.size.toFloat()
+                axisMaximum = totalStudents.coerceAtLeast(1f)
+
+                granularity = if (totalStudents > 0f) {
+                    totalStudents / 3f
+                } else {
+                    1f
+                }
+
                 isGranularityEnabled = true
-
-                setLabelCount(5, true)
-                setDrawGridLines(true)
+                setLabelCount(4, true)
 
                 valueFormatter = object : ValueFormatter() {
                     override fun getFormattedValue(value: Float): String {
                         return value.roundToInt().toString()
                     }
                 }
+
+                textSize = 10f
+                setDrawGridLines(false)
+                setAvoidFirstLastClipping(true)
+            }
+
+            axisLeft.apply {
+                axisMinimum = 0f
+                axisMaximum = 100f
+                granularity = 50f
+                isGranularityEnabled = true
+                setLabelCount(3, true)
+
+                valueFormatter = object : ValueFormatter() {
+                    override fun getFormattedValue(value: Float): String {
+                        return "${value.toInt()}%"
+                    }
+                }
+
+                textSize = 10f
+                setDrawGridLines(true)
             }
 
             axisRight.isEnabled = false
@@ -189,49 +177,8 @@ class StudentAdapter(
                 barWidth = 0.7f
             }
 
+            setFitBars(true)
             invalidate()
-        }
-    }
-
-    private fun getMarksRanges(): List<MarksRange> {
-
-        return when (selectedFilter) {
-
-            1 -> listOf(
-                MarksRange("80-84", 80, 84),
-                MarksRange("85-89", 85, 89),
-                MarksRange("90-94", 90, 94),
-                MarksRange("95-100", 95, 100)
-            )
-
-            2 -> listOf(
-                MarksRange("60-64", 60, 64),
-                MarksRange("65-69", 65, 69),
-                MarksRange("70-74", 70, 74),
-                MarksRange("75-79", 75, 79)
-            )
-
-            3 -> listOf(
-                MarksRange("0-9", 0, 9),
-                MarksRange("10-19", 10, 19),
-                MarksRange("20-29", 20, 29),
-                MarksRange("30-39", 30, 39),
-                MarksRange("40-49", 40, 49),
-                MarksRange("50-59", 50, 59)
-            )
-
-            else -> listOf(
-                MarksRange("0-9", 0, 9),
-                MarksRange("10-19", 10, 19),
-                MarksRange("20-29", 20, 29),
-                MarksRange("30-39", 30, 39),
-                MarksRange("40-49", 40, 49),
-                MarksRange("50-59", 50, 59),
-                MarksRange("60-69", 60, 69),
-                MarksRange("70-79", 70, 79),
-                MarksRange("80-89", 80, 89),
-                MarksRange("90-100", 90, 100)
-            )
         }
     }
 
@@ -239,7 +186,6 @@ class StudentAdapter(
         holder: StudentViewHolder,
         student: Student
     ) {
-
         val binding = holder.binding
         val context = binding.root.context
 
@@ -266,32 +212,104 @@ class StudentAdapter(
                 student.phone ?: context.getString(R.string.not_provided)
             )
 
-        // NEW CODE: Three-dot button click par popup open karega.
+        // UPDATED: Checkbox ki separate row selection mode mein show hoti hai.
+        val isSelected = student.id in selectedStudentIds
+
+        binding.layoutSelection.visibility =
+            if (isSelectionMode) View.VISIBLE else View.GONE
+
+        binding.checkStudent.isChecked = isSelected
+
+        // UPDATED: Selection mode mein 3-dot menu hide rahega.
+        binding.btnStudentMenu.visibility =
+            if (isSelectionMode) View.GONE else View.VISIBLE
+
+        // Existing Edit/Delete popup functionality preserved.
         binding.btnStudentMenu.setOnClickListener { anchor ->
             showStudentOptions(anchor, student)
         }
+
+        // Long press selection mode start karta hai.
+        binding.root.setOnLongClickListener {
+            if (!isSelectionMode) {
+                toggleStudentSelection(student)
+            }
+            true
+        }
+
+        // Selection mode mein card tap se select/deselect hota hai.
+        binding.root.setOnClickListener {
+            if (isSelectionMode) {
+                toggleStudentSelection(student)
+            }
+        }
     }
 
-    // NEW CODE: Custom PopupWindow create aur display karega.
+
+    private fun toggleStudentSelection(student: Student) {
+
+        if (student.id in selectedStudentIds) {
+            selectedStudentIds.remove(student.id)
+        } else {
+            selectedStudentIds.add(student.id)
+        }
+
+        // UPDATED: Selection change hone par Activity ko update karta hai.
+        notifySelectionChanged()
+
+        // UPDATED: Checkbox rows aur student cards refresh karta hai.
+        notifyItemRangeChanged(1, students.size)
+    }
+
+
+    private fun notifySelectionChanged() {
+        val selectedStudents = students.filter { student ->
+            student.id in selectedStudentIds
+        }
+
+        onSelectionChanged(selectedStudents)
+    }
+
+    fun getSelectedStudents(): List<Student> {
+        return students.filter { student ->
+            student.id in selectedStudentIds
+        }
+    }
+
+    fun clearSelection() {
+        if (selectedStudentIds.isEmpty()) return
+
+        selectedStudentIds.clear()
+
+        notifySelectionChanged()
+        notifyItemRangeChanged(1, students.size)
+    }
+
+    fun selectAllStudents() {
+
+        students.forEach { student ->
+            selectedStudentIds.add(student.id)
+        }
+
+        notifySelectionChanged()
+        notifyItemRangeChanged(1, students.size)
+    }
+
     private fun showStudentOptions(
         anchor: View,
         student: Student
     ) {
 
-        // NEW CODE: Pehle se open popup close karega.
         activePopupWindow?.dismiss()
 
-        // NEW CODE: Popup layout inflate karega.
         val popupView = LayoutInflater.from(anchor.context).inflate(
             R.layout.popup_student_options,
             null
         )
 
-        // NEW CODE: DP ko pixels mein convert karega.
         val density = anchor.resources.displayMetrics.density
         val popupWidth = (POPUP_WIDTH_DP * density).toInt()
 
-        // UPDATED CODE: Popup ki width explicitly 140dp set ki.
         val popupWindow = PopupWindow(
             popupView,
             popupWidth,
@@ -299,43 +317,35 @@ class StudentAdapter(
             true
         )
 
-        // NEW CODE: Outside click par popup dismiss hoga.
         popupWindow.isOutsideTouchable = true
         popupWindow.isFocusable = true
 
-        // NEW CODE: Transparent window background set kiya.
         popupWindow.setBackgroundDrawable(
             ColorDrawable(Color.TRANSPARENT)
         )
 
-        // NEW CODE: Popup elevation set ki.
         popupWindow.elevation = 8f * density
 
-        // NEW CODE: Active popup ka reference save kiya.
         activePopupWindow = popupWindow
 
-        // NEW CODE: Popup dismiss hone par reference clear hoga.
         popupWindow.setOnDismissListener {
             if (activePopupWindow === popupWindow) {
                 activePopupWindow = null
             }
         }
 
-        // NEW CODE: Edit click par existing Edit callback chalega.
         popupView.findViewById<View>(R.id.optionEdit)
             .setOnClickListener {
                 popupWindow.dismiss()
                 onEditClick(student)
             }
 
-        // NEW CODE: Delete click par existing Delete callback chalega.
         popupView.findViewById<View>(R.id.optionDelete)
             .setOnClickListener {
                 popupWindow.dismiss()
                 onDeleteClick(student)
             }
 
-        // NEW CODE: Popup ko three-dot icon ke neeche show karega.
         popupWindow.showAsDropDown(
             anchor,
             anchor.width - popupWidth,
@@ -347,12 +357,66 @@ class StudentAdapter(
         return students.size + 1
     }
 
-    fun updateStudents(
-        newStudents: List<Student>,
-        filter: Int = selectedFilter
-    ) {
-        students = newStudents
-        selectedFilter = filter
-        notifyDataSetChanged()
+    fun updateStudents(newStudents: List<Student>) {
+
+        val oldStudents = students
+        val updatedStudents = newStudents.toList()
+
+        val diffCallback = object : DiffUtil.Callback() {
+
+            override fun getOldListSize(): Int {
+                return oldStudents.size + 1
+            }
+
+            override fun getNewListSize(): Int {
+                return updatedStudents.size + 1
+            }
+
+            override fun areItemsTheSame(
+                oldItemPosition: Int,
+                newItemPosition: Int
+            ): Boolean {
+
+                if (oldItemPosition == 0 || newItemPosition == 0) {
+                    return oldItemPosition == 0 && newItemPosition == 0
+                }
+
+                return oldStudents[oldItemPosition - 1].id ==
+                        updatedStudents[newItemPosition - 1].id
+            }
+
+            override fun areContentsTheSame(
+                oldItemPosition: Int,
+                newItemPosition: Int
+            ): Boolean {
+
+                if (oldItemPosition == 0 && newItemPosition == 0) {
+                    return true
+                }
+
+                if (oldItemPosition == 0 || newItemPosition == 0) {
+                    return false
+                }
+
+                return oldStudents[oldItemPosition - 1] ==
+                        updatedStudents[newItemPosition - 1]
+            }
+        }
+
+        val diffResult = DiffUtil.calculateDiff(diffCallback)
+
+        students = updatedStudents
+
+        // Filtered list mein mojood na hone wale IDs remove hote hain.
+        selectedStudentIds.retainAll(
+            students.map { it.id }.toSet()
+        )
+
+        diffResult.dispatchUpdatesTo(this)
+
+        notifyItemChanged(0)
+        notifyItemRangeChanged(1, students.size)
+
+        notifySelectionChanged()
     }
 }

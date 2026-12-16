@@ -4,32 +4,38 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:padding="@dimen/screen_padding"
-    android:background="@color/white">
+    android:padding="8dp">
 
-    <TextView
-        android:id="@+id/tvChartTitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/marks_distribution"
-        android:textColor="@color/black"
-        android:textSize="@dimen/body_size"
-        android:textStyle="bold" />
-
+    <!-- Existing marks graph. -->
     <com.github.mikephil.charting.charts.BarChart
         android:id="@+id/chartMarks"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/chart_height"
-        android:layout_marginTop="@dimen/small_spacing" />
+        android:layout_height="280dp" />
 
-<!--    <TextView-->
-<!--        android:id="@+id/tvStudentsHeading"-->
-<!--        android:layout_width="match_parent"-->
-<!--        android:layout_height="wrap_content"-->
-<!--        android:layout_marginTop="@dimen/small_spacing"-->
-<!--        android:text="@string/all_students"-->
-<!--        android:textColor="@color/black"-->
-<!--        android:textSize="@dimen/body_size"-->
-<!--        android:textStyle="bold" />-->
+    <!-- UPDATED: Long-press hint graph ke neeche. -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/small_spacing"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:src="@drawable/ic_info"
+            android:tint="@color/danger"
+            android:contentDescription="@string/long_press_selection_hint" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/small_spacing"
+            android:layout_weight="1"
+            android:text="@string/long_press_selection_hint"
+            android:textColor="@color/text_secondary"
+            android:textSize="@dimen/body_size" />
+
+    </LinearLayout>
 
 </LinearLayout>

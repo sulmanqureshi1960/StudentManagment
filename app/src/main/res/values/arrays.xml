@@ -9,8 +9,9 @@
     </string-array>
 
     <string-array name="student_sorts">
-        <item>Name (A–Z)</item>
-        <item>Name (Z–A)</item>
+        <item>Default</item>
+        <item>Name (A - Z)</item>
+        <item>Name (Z - A)</item>
     </string-array>
 
 </resources>

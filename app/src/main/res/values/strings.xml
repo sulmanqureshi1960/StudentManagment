@@ -49,4 +49,13 @@
 
     <string name="student_options">Student options</string>
 
+    <string name="long_press_selection_hint">Long press a student to select multiple students.</string>
+
+
+
+    <string name="select_all">Select All</string>
+    <string name="delete_selected">Delete</string>
+    <string name="selected_students_count">%1$d Students Selected</string>
+    <string name="delete_selected_confirmation">Are you sure you want to delete %1$d selected students?</string>
+
 </resources>

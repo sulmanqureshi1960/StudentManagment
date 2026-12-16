@@ -41,6 +41,7 @@
             android:textColor="@color/black"
             android:textColorHint="@color/color_hint" />
 
+        <!-- Filter and Sort section. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -111,10 +112,45 @@
 
         </LinearLayout>
 
+        <!-- UPDATED: Select All toolbar graph ke neeche fixed rahega. -->
+        <LinearLayout
+            android:id="@+id/layoutSelectAll"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/small_spacing"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvSelectedCount"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="@color/black"
+                android:textSize="@dimen/body_size"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/btnSelectAll"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:gravity="center"
+                android:paddingHorizontal="@dimen/card_padding"
+                android:background="?attr/selectableItemBackground"
+                android:text="@string/select_all"
+                android:textColor="@color/black"
+                android:textStyle="bold"
+                android:clickable="true"
+                android:focusable="true" />
+
+        </LinearLayout>
+
+        <!-- UPDATED: Students list scrolls independently with its chart header. -->
         <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginTop="@dimen/section_spacing"
+            android:layout_marginTop="@dimen/small_spacing"
             android:layout_weight="1">
 
             <androidx.recyclerview.widget.RecyclerView
@@ -146,8 +182,38 @@
 
         </FrameLayout>
 
+        <!-- UPDATED: Delete and Cancel list ke neeche fixed rahenge. -->
+        <LinearLayout
+            android:id="@+id/layoutSelectionActions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/small_spacing"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDeleteSelected"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/delete_selected" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCancelSelection"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginStart="@dimen/small_spacing"
+                android:text="@string/cancel"
+                android:textColor="@color/black"
+                app:strokeColor="@color/black" />
+
+        </LinearLayout>
+
     </LinearLayout>
 
+    <!-- Add Student button. -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fabAddStudent"
         android:layout_width="wrap_content"
