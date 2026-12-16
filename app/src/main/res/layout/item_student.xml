@@ -15,13 +15,33 @@
         android:orientation="vertical"
         android:padding="@dimen/card_padding">
 
-        <TextView
-            android:id="@+id/tvStudentName"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@color/black"
-            android:textSize="@dimen/student_name_size"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tvStudentName"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="@color/black"
+                android:textSize="@dimen/student_name_size"
+                android:textStyle="bold" />
+
+            <ImageButton
+                android:id="@+id/btnStudentMenu"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/student_options"
+                android:padding="@dimen/small_spacing"
+                android:scaleType="center"
+                android:src="@drawable/ic_more_vert"
+                app:tint="@color/black" />
+
+        </LinearLayout>
 
         <TextView
             android:id="@+id/tvStudentId"
@@ -63,32 +83,6 @@
             android:layout_marginTop="@dimen/small_spacing"
             android:textColor="@color/text_secondary"
             android:textSize="@dimen/body_size" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="end"
-            android:layout_marginTop="@dimen/section_spacing">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnEditStudent"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/edit_student"
-                app:cornerRadius="8dp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnDeleteStudent"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:text="@string/delete_student"
-                android:textColor="@color/white"
-                app:backgroundTint="@color/danger"
-                app:cornerRadius="8dp" />
-
-        </LinearLayout>
 
     </LinearLayout>
 

@@ -45,4 +45,8 @@
 
     <string name="marks_distribution">Marks Distribution</string>
     <string name="all_students">All Students</string>
+
+
+    <string name="student_options">Student options</string>
+
 </resources>

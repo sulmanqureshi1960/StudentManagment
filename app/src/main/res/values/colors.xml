@@ -20,5 +20,6 @@
     <color name="color_hint">#9A9A9D</color>
 
     <color name="danger">#DC3545</color>
+    <color name="divider">#A1DBDADA</color>
 
 </resources>

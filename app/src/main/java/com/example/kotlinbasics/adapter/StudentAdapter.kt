@@ -1,8 +1,11 @@
-
 package com.example.kotlinbasics.adapter
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
+import android.widget.PopupWindow
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.example.kotlinbasics.R
@@ -16,6 +19,7 @@ import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.github.mikephil.charting.formatter.ValueFormatter
 import kotlin.math.roundToInt
 
+
 class StudentAdapter(
     private val onEditClick: (Student) -> Unit,
     private val onDeleteClick: (Student) -> Unit
@@ -24,10 +28,16 @@ class StudentAdapter(
     private var students = listOf<Student>()
     private var selectedFilter = 0
 
+    // NEW CODE: Currently open popup ko track karega.
+    private var activePopupWindow: PopupWindow? = null
+
     companion object {
         private const val TYPE_CHART = 0
         private const val TYPE_STUDENT = 1
         private const val CHART_MAXIMUM = 100f
+
+        // NEW CODE: Popup ki fixed width 140dp rakhi hai.
+        private const val POPUP_WIDTH_DP = 140
     }
 
     class ChartViewHolder(
@@ -89,24 +99,20 @@ class StudentAdapter(
     private fun bindChart(holder: ChartViewHolder) {
 
         val context = holder.binding.root.context
-
-        val (axisStart, axisEnd) = when (selectedFilter) {
-            1 -> 80f to 100f
-            2 -> 60f to 80f
-            3 -> 0f to 60f
-            else -> 0f to 100f
-        }
+        val chart = holder.binding.chartMarks
 
         val ranges = getMarksRanges()
 
         val entries = ranges.mapIndexed { index, range ->
 
-            val normalizedHeight =
-                (range.max - axisStart) / (axisEnd - axisStart) * CHART_MAXIMUM
+            val count = students.count {
+                it.marks in range.min..range.max
+            }
 
             BarEntry(
                 index.toFloat(),
-                normalizedHeight
+                if (count > 0) range.max.toFloat() else 0f,
+                count
             )
         }
 
@@ -114,10 +120,17 @@ class StudentAdapter(
 
         val dataSet = BarDataSet(entries, "").apply {
             color = ContextCompat.getColor(context, R.color.black)
-            setDrawValues(false)
-        }
+            setDrawValues(true)
+            valueTextSize = 10f
+            valueTextColor = ContextCompat.getColor(context, R.color.black)
 
-        val chart = holder.binding.chartMarks
+            valueFormatter = object : ValueFormatter() {
+                override fun getBarLabel(barEntry: BarEntry): String {
+                    val count = barEntry.data as? Int ?: 0
+                    return if (count > 0) count.toString() else ""
+                }
+            }
+        }
 
         chart.apply {
 
@@ -157,17 +170,15 @@ class StudentAdapter(
                 axisMinimum = 0f
                 axisMaximum = CHART_MAXIMUM
 
+                granularity = 25f
+                isGranularityEnabled = true
+
                 setLabelCount(5, true)
-                granularity = 1f
                 setDrawGridLines(true)
 
                 valueFormatter = object : ValueFormatter() {
                     override fun getFormattedValue(value: Float): String {
-
-                        val actualValue =
-                            axisStart + (value / CHART_MAXIMUM) * (axisEnd - axisStart)
-
-                        return actualValue.roundToInt().toString()
+                        return value.roundToInt().toString()
                     }
                 }
             }
@@ -255,13 +266,81 @@ class StudentAdapter(
                 student.phone ?: context.getString(R.string.not_provided)
             )
 
-        binding.btnEditStudent.setOnClickListener {
-            onEditClick(student)
+        // NEW CODE: Three-dot button click par popup open karega.
+        binding.btnStudentMenu.setOnClickListener { anchor ->
+            showStudentOptions(anchor, student)
+        }
+    }
+
+    // NEW CODE: Custom PopupWindow create aur display karega.
+    private fun showStudentOptions(
+        anchor: View,
+        student: Student
+    ) {
+
+        // NEW CODE: Pehle se open popup close karega.
+        activePopupWindow?.dismiss()
+
+        // NEW CODE: Popup layout inflate karega.
+        val popupView = LayoutInflater.from(anchor.context).inflate(
+            R.layout.popup_student_options,
+            null
+        )
+
+        // NEW CODE: DP ko pixels mein convert karega.
+        val density = anchor.resources.displayMetrics.density
+        val popupWidth = (POPUP_WIDTH_DP * density).toInt()
+
+        // UPDATED CODE: Popup ki width explicitly 140dp set ki.
+        val popupWindow = PopupWindow(
+            popupView,
+            popupWidth,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            true
+        )
+
+        // NEW CODE: Outside click par popup dismiss hoga.
+        popupWindow.isOutsideTouchable = true
+        popupWindow.isFocusable = true
+
+        // NEW CODE: Transparent window background set kiya.
+        popupWindow.setBackgroundDrawable(
+            ColorDrawable(Color.TRANSPARENT)
+        )
+
+        // NEW CODE: Popup elevation set ki.
+        popupWindow.elevation = 8f * density
+
+        // NEW CODE: Active popup ka reference save kiya.
+        activePopupWindow = popupWindow
+
+        // NEW CODE: Popup dismiss hone par reference clear hoga.
+        popupWindow.setOnDismissListener {
+            if (activePopupWindow === popupWindow) {
+                activePopupWindow = null
+            }
         }
 
-        binding.btnDeleteStudent.setOnClickListener {
-            onDeleteClick(student)
-        }
+        // NEW CODE: Edit click par existing Edit callback chalega.
+        popupView.findViewById<View>(R.id.optionEdit)
+            .setOnClickListener {
+                popupWindow.dismiss()
+                onEditClick(student)
+            }
+
+        // NEW CODE: Delete click par existing Delete callback chalega.
+        popupView.findViewById<View>(R.id.optionDelete)
+            .setOnClickListener {
+                popupWindow.dismiss()
+                onDeleteClick(student)
+            }
+
+        // NEW CODE: Popup ko three-dot icon ke neeche show karega.
+        popupWindow.showAsDropDown(
+            anchor,
+            anchor.width - popupWidth,
+            0
+        )
     }
 
     override fun getItemCount(): Int {
